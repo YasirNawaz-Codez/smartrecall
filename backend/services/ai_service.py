@@ -1,11 +1,16 @@
 """AI service: the only file in this project allowed to call the Gemini API."""
 
 import json
+import logging
 import os
+import time
 
 from google import genai
 
+logger = logging.getLogger(__name__)
+
 _MODEL_NAME = "gemini-3.8-flash"
+_MAX_ATTEMPTS = 3
 
 _PROMPT_TEMPLATE = """You are helping a student study. Read the text below and
 generate 5 to 10 flashcards from it. Each flashcard must have a short
@@ -40,6 +45,29 @@ def _get_client() -> "genai.Client":
     return genai.Client(api_key=api_key)
 
 
+def _call_gemini_with_retry(client: "genai.Client", prompt: str) -> str:
+    """Call Gemini, retrying temporary overload errors (503 / UNAVAILABLE).
+
+    Waits 2s then 4s between attempts. Any other error, or the last failed
+    attempt, raises RuntimeError.
+    """
+    for attempt in range(1, _MAX_ATTEMPTS + 1):
+        try:
+            response = client.models.generate_content(
+                model=_MODEL_NAME,
+                contents=prompt,
+            )
+            return response.text
+        except Exception as exc:  # the Gemini SDK can raise several exception types
+            temporary = "503" in str(exc) or "UNAVAILABLE" in str(exc)
+            logger.warning("Gemini attempt %d/%d failed: %s", attempt, _MAX_ATTEMPTS, exc)
+            if temporary and attempt < _MAX_ATTEMPTS:
+                time.sleep(2 * attempt)
+                continue
+            raise RuntimeError(f"Gemini API call failed: {exc}") from exc
+    raise RuntimeError("Gemini API call failed: no attempts were made.")  # pragma: no cover
+
+
 def generate_flashcards(text: str) -> list[dict]:
     """Call the Gemini API and return a list of {question, answer} dicts.
 
@@ -60,14 +88,7 @@ def generate_flashcards(text: str) -> list[dict]:
     client = _get_client()
     prompt = _PROMPT_TEMPLATE.format(text=text.strip())
 
-    try:
-        response = client.models.generate_content(
-            model=_MODEL_NAME,
-            contents=prompt,
-        )
-        raw_output = response.text
-    except Exception as exc:  # the Gemini SDK can raise several exception types
-        raise RuntimeError(f"Gemini API call failed: {exc}") from exc
+    raw_output = _call_gemini_with_retry(client, prompt)
 
     cleaned = raw_output.strip()
     if cleaned.startswith("```"):
@@ -98,4 +119,4 @@ def generate_flashcards(text: str) -> list[dict]:
             raise ValueError(f"Item {index} is missing a valid 'answer'.")
         cards.append({"question": question.strip(), "answer": answer.strip()})
 
-    return cards
+    return cards

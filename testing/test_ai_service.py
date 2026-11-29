@@ -91,3 +91,49 @@ def test_generate_flashcards_missing_api_key_raises(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with pytest.raises(RuntimeError):
         ai_service.generate_flashcards("Some notes.")
+
+
+@patch("backend.services.ai_service.time.sleep")
+@patch("backend.services.ai_service.genai.Client")
+def test_generate_flashcards_retries_on_503_then_succeeds(mock_client_cls, mock_sleep):
+    good = MagicMock()
+    good.text = '[{"question": "Q", "answer": "A"}]'
+    mock_client = MagicMock()
+    mock_client.models.generate_content.side_effect = [
+        Exception("503 UNAVAILABLE: high demand"),
+        good,
+    ]
+    mock_client_cls.return_value = mock_client
+
+    result = ai_service.generate_flashcards("Some notes.")
+
+    assert result == [{"question": "Q", "answer": "A"}]
+    assert mock_client.models.generate_content.call_count == 2
+    mock_sleep.assert_called_once()
+
+
+@patch("backend.services.ai_service.time.sleep")
+@patch("backend.services.ai_service.genai.Client")
+def test_generate_flashcards_gives_up_after_three_503s(mock_client_cls, mock_sleep):
+    mock_client = MagicMock()
+    mock_client.models.generate_content.side_effect = Exception("503 UNAVAILABLE")
+    mock_client_cls.return_value = mock_client
+
+    with pytest.raises(RuntimeError):
+        ai_service.generate_flashcards("Some notes.")
+
+    assert mock_client.models.generate_content.call_count == 3
+
+
+@patch("backend.services.ai_service.time.sleep")
+@patch("backend.services.ai_service.genai.Client")
+def test_generate_flashcards_does_not_retry_other_errors(mock_client_cls, mock_sleep):
+    mock_client = MagicMock()
+    mock_client.models.generate_content.side_effect = Exception("404 NOT_FOUND")
+    mock_client_cls.return_value = mock_client
+
+    with pytest.raises(RuntimeError):
+        ai_service.generate_flashcards("Some notes.")
+
+    assert mock_client.models.generate_content.call_count == 1
+    mock_sleep.assert_not_called()
