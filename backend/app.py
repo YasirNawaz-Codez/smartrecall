@@ -1,5 +1,6 @@
 """SmartRecall Flask application entry point."""
 
+import logging
 import os
 import sqlite3
 from pathlib import Path
@@ -8,6 +9,11 @@ from dotenv import load_dotenv
 from flask import Flask
 
 load_dotenv()
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 _TEMPLATE_FOLDER = _PROJECT_ROOT / "frontend" / "templates"
@@ -64,4 +70,4 @@ def create_app() -> Flask:
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(debug=True)
+    app.run(debug=True)
