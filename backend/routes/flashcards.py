@@ -1,6 +1,6 @@
 """Routes for the core flow: paste text -> generate flashcards -> view deck."""
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, abort, render_template, request
 
 from backend.models import card as card_model
 from backend.models import deck as deck_model
@@ -35,6 +35,24 @@ def generate():
         return render_template("index.html", error=str(exc)), 400
 
     return render_template("deck.html", deck=deck, cards=cards)
+
+
+@flashcards_bp.route("/deck/<int:deck_id>", methods=["GET"])
+def view_deck(deck_id: int):
+    """Show a saved deck with all of its cards."""
+    deck = deck_model.get_deck(deck_id)
+    if deck is None:
+        abort(404)
+    return render_template("deck.html", deck=deck, cards=card_model.get_cards(deck_id))
+
+
+@flashcards_bp.route("/deck/<int:deck_id>/study", methods=["GET"])
+def study_flip(deck_id: int):
+    """Flip-card study mode: one card at a time, question first."""
+    deck = deck_model.get_deck(deck_id)
+    if deck is None:
+        abort(404)
+    return render_template("study_flip.html", deck=deck, cards=card_model.get_cards(deck_id))
 
 
 def _make_deck_name(text: str) -> str:
