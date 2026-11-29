@@ -1,0 +1,199 @@
+/* SmartRecall styles. Plain CSS, no build step. */
+
+/* Plus Jakarta Sans for the header name, stored locally so it works offline */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f5f6fb;
+  --surface: #ffffff;
+  --text: #1f2333;
+  --muted: #61667a;
+  --border: #e1e4ef;
+  --primary: #3b5bdb;
+  --primary-dark: #2f4ac0;
+  --primary-soft: #eef1ff;
+  --danger-bg: #fde8e8;
+  --danger-text: #b3321f;
+  --warn-bg: #fff3cd;
+  --radius: 14px;
+  --shadow: 0 6px 20px rgba(31, 35, 51, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+main { flex: 1; padding-top: 32px; padding-bottom: 48px; }
+
+.container { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+h2 { margin: 0 0 8px; }
+a { color: var(--primary); }
+
+/* Header and footer */
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; padding-bottom: 14px; }
+.brand { font-size: 1.25rem; font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
+.brand-text { color: var(--text); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 800; }
+.brand-text span { color: var(--primary); }
+.nav a { font-weight: 600; text-decoration: none; padding: 8px 14px; border-radius: 999px; }
+.nav a:hover { background: var(--primary-soft); }
+.site-footer { text-align: center; color: var(--muted); font-size: 0.875rem; padding: 20px 0; border-top: 1px solid var(--border); }
+
+/* Spinning SR logo: turns nonstop like a coin, SR on the front, brain on the back */
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.logo-spin { width: 40px; height: 40px; perspective: 400px; flex-shrink: 0; display: inline-block; }
+.logo-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: logo-spin 3s linear infinite;
+}
+.logo-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.logo-front img { width: 100%; height: 100%; object-fit: contain; }
+.logo-back { transform: rotateY(180deg); font-size: 32px; line-height: 1; }
+@keyframes logo-spin {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(360deg); }
+}
+
+/* Page headings */
+.hero { margin-bottom: 24px; }
+.lead { color: var(--muted); font-size: 1.05rem; margin: 0; }
+.page-head { margin-bottom: 24px; }
+.count { color: var(--muted); margin: 0 0 14px; }
+
+/* Panels and forms */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+label { display: block; font-weight: 700; margin-bottom: 8px; }
+textarea {
+  width: 100%;
+  height: 260px;
+  padding: 12px 14px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  resize: vertical;
+  background: #fbfbfe;
+}
+textarea:focus { outline: 3px solid var(--primary-soft); border-color: var(--primary); }
+.form-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; gap: 12px; }
+.hint { color: var(--muted); font-size: 0.875rem; margin: 0; }
+.hint.center { text-align: center; margin-top: 18px; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 10px 22px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+}
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 2px; }
+.btn-primary { color: #fff; background: var(--primary); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-secondary { color: var(--primary); background: var(--surface); border-color: var(--border); }
+.btn-secondary:hover { background: var(--primary-soft); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Alerts */
+.alert { padding: 12px 16px; border-radius: 10px; margin: 0 0 18px; }
+.alert-error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #f5b7b1; }
+.alert-warn { background: var(--warn-bg); }
+
+/* Deck page cards */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(31, 35, 51, 0.04); }
+.question { font-weight: 700; margin: 0 0 8px; }
+.answer { margin: 0; white-space: pre-wrap; }
+.back-link { display: inline-block; margin-top: 12px; font-weight: 600; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+
+/* Study (flip) mode */
+.progress { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.progress-bar { height: 100%; width: 0; background: var(--primary); transition: width 0.25s; }
+.progress-text { color: var(--muted); font-size: 0.9rem; margin: 8px 0 18px; }
+
+.flip-stage { perspective: 1200px; }
+.flip-card { height: 280px; cursor: pointer; }
+.flip-card:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 4px; border-radius: var(--radius); }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+.flip-card.is-flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backface-visibility: hidden;
+  overflow-y: auto;
+}
+.flip-face p { margin: 0; font-size: 1.25rem; white-space: pre-wrap; }
+.flip-back { transform: rotateY(180deg); background: var(--primary-soft); }
+.face-label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+
+.controls { display: flex; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.done { text-align: center; margin-top: 24px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.done .btn { margin: 6px 4px 0; }
+
+.is-hidden { display: none; }
+
+/* Study card colors: question side black, answer side blue (same blue as "Recall") */
+.flip-card { height: 320px; }
+.flip-face { border: none; color: #fff; }
+.flip-front { background: #111318; }
+.flip-back { background: var(--primary); }
+.face-content { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-height: 100%; }
+.flip-face .face-label { color: rgba(255, 255, 255, 0.75); }
+
+/* Small screens */
+@media (max-width: 520px) {
+  h1 { font-size: 1.6rem; }
+  .flip-card { height: 280px; }
+  .flip-face p { font-size: 1.1rem; }
+  .form-row { flex-direction: column-reverse; align-items: stretch; }
+  .form-row .btn { width: 100%; }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner, .progress-bar { transition: none; }
+  .logo-inner { animation: none; }
+}

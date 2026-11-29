@@ -135,3 +135,44 @@ def test_generate_when_ai_service_fails_shows_error(client, db_path, mock_genera
     assert '<form action="/generate" method="post">' in html
     assert _count_rows(db_path, "decks") == 0
     assert _count_rows(db_path, "cards") == 0
+
+
+def _make_deck_with_cards(client, mock_generate, cards):
+    mock_generate.return_value = cards
+    client.post("/generate", data={"text": "Some study notes for a deck."})
+
+
+def test_view_deck_shows_saved_cards(client, mock_generate):
+    _make_deck_with_cards(client, mock_generate, [{"question": "Q one?", "answer": "A one"}])
+
+    response = client.get("/deck/1")
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "1 card" in html
+    assert "Q: Q one?" in html
+    assert "/deck/1/study" in html
+
+
+def test_study_flip_shows_every_card_question_and_answer(client, mock_generate):
+    _make_deck_with_cards(
+        client,
+        mock_generate,
+        [
+            {"question": "First question?", "answer": "First answer"},
+            {"question": "Second question?", "answer": "Second answer"},
+        ],
+    )
+
+    response = client.get("/deck/1/study")
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert 'data-total="2"' in html
+    assert "First question?" in html and "First answer" in html
+    assert "Second question?" in html and "Second answer" in html
+
+
+@pytest.mark.parametrize("path", ["/deck/999", "/deck/999/study"])
+def test_missing_deck_returns_404(client, path):
+    assert client.get(path).status_code == 404

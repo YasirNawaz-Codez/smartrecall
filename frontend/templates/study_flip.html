@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Study: {{ deck.name }} - SmartRecall{% endblock %}
+
+{% block content %}
+  <section class="page-head">
+    <h1>{{ deck.name }}</h1>
+    <p class="count">Flip mode</p>
+  </section>
+
+  {% if cards %}
+    <div class="study" id="study" data-total="{{ cards|length }}">
+      <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+      <p class="progress-text" id="progress-text" aria-live="polite">Card 1 of {{ cards|length }}</p>
+
+      <div class="flip-stage">
+        {% for card in cards %}
+          <div class="flip-card{% if not loop.first %} is-hidden{% endif %}" data-index="{{ loop.index0 }}"
+               role="button" tabindex="0" aria-label="Flashcard {{ loop.index }}. Press to flip.">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <div class="face-content">
+                  <span class="face-label">Question</span>
+                  <p>{{ card.question }}</p>
+                </div>
+              </div>
+              <div class="flip-face flip-back">
+                <div class="face-content">
+                  <span class="face-label">Answer</span>
+                  <p>{{ card.answer }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <p class="hint center">Click the card or press Space to flip. Use the arrow keys to move.</p>
+
+      <div class="controls">
+        <button type="button" class="btn btn-secondary" id="prev-btn" disabled>&larr; Previous</button>
+        <button type="button" class="btn btn-secondary" id="flip-btn">Show answer</button>
+        <button type="button" class="btn btn-primary" id="next-btn">Next &rarr;</button>
+      </div>
+
+      <div class="done is-hidden" id="done">
+        <h2>Deck complete</h2>
+        <p>You went through all {{ cards|length }} cards.</p>
+        <button type="button" class="btn btn-secondary" id="restart-btn">Start over</button>
+        <a class="btn btn-primary" href="/deck/{{ deck.id }}">Back to deck</a>
+      </div>
+    </div>
+  {% else %}
+    <p class="alert alert-warn">This deck has no cards to study yet.</p>
+  {% endif %}
+
+  <p><a class="back-link" href="/deck/{{ deck.id }}">&larr; Back to deck</a></p>
+{% endblock %}

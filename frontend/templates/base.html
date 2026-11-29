@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SmartRecall{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="logo-spin" aria-hidden="true">
+          <span class="logo-inner">
+            <span class="logo-face logo-front"><img src="{{ url_for('static', filename='img/sr-logo.svg') }}" alt=""></span>
+            <span class="logo-face logo-back">&#x1F9E0;</span>
+          </span>
+        </span>
+        <span class="brand-text">Smart<span>Recall</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">New deck</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">SmartRecall &middot; AI-powered flashcards</div>
+  </footer>
+</body>
+</html>
