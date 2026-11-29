@@ -4,6 +4,7 @@ import logging
 import os
 import sqlite3
 from pathlib import Path
+from backend.models.migrations import migrate_database
 
 from dotenv import load_dotenv
 from flask import Flask
@@ -47,6 +48,7 @@ def init_db() -> None:
             with open(_SCHEMA_PATH, "r") as f:
                 conn.executescript(f.read())
             conn.commit()
+        migrate_database(conn)
     finally:
         conn.close()
 
@@ -70,4 +72,4 @@ def create_app() -> Flask:
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(debug=True)
+    app.run(debug=True)
