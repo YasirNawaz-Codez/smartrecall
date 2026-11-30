@@ -1,10 +1,14 @@
 """Routes for the core flow: paste text -> generate flashcards -> view deck."""
 
+import logging
+
 from flask import Blueprint, abort, render_template, request
 
 from backend.models import card as card_model
 from backend.models import deck as deck_model
 from backend.services import ai_service
+
+logger = logging.getLogger(__name__)
 
 flashcards_bp = Blueprint("flashcards", __name__)
 
@@ -33,6 +37,12 @@ def generate():
         cards = card_model.get_cards(deck_id)
     except (ValueError, RuntimeError) as exc:
         return render_template("index.html", error=str(exc)), 400
+    except Exception:  # last resort: never show a raw 500 page to the user
+        logger.exception("Unexpected error while generating flashcards")
+        return render_template(
+            "index.html",
+            error="Something unexpected went wrong. Please try again.",
+        ), 500
 
     return render_template("deck.html", deck=deck, cards=cards)
 

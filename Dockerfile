@@ -12,4 +12,4 @@ ENV PORT=8000
 EXPOSE 8000
 
 # create_app() is an application factory, so gunicorn needs the factory syntax.
-CMD gunicorn "backend.app:create_app()" --bind 0.0.0.0:${PORT} --workers 1 --timeout 120
+CMD gunicorn "backend.app:create_app()" --bind 0.0.0.0:${PORT} --workers 1 --timeout 180

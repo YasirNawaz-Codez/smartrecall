@@ -114,7 +114,7 @@ def test_generate_flashcards_retries_on_503_then_succeeds(mock_client_cls, mock_
 
 @patch("backend.services.ai_service.time.sleep")
 @patch("backend.services.ai_service.genai.Client")
-def test_generate_flashcards_gives_up_after_three_503s(mock_client_cls, mock_sleep):
+def test_generate_flashcards_gives_up_after_max_attempts(mock_client_cls, mock_sleep):
     mock_client = MagicMock()
     mock_client.models.generate_content.side_effect = Exception("503 UNAVAILABLE")
     mock_client_cls.return_value = mock_client
@@ -122,7 +122,7 @@ def test_generate_flashcards_gives_up_after_three_503s(mock_client_cls, mock_sle
     with pytest.raises(RuntimeError):
         ai_service.generate_flashcards("Some notes.")
 
-    assert mock_client.models.generate_content.call_count == 3
+    assert mock_client.models.generate_content.call_count == ai_service._MAX_ATTEMPTS
 
 
 @patch("backend.services.ai_service.time.sleep")
@@ -137,3 +137,45 @@ def test_generate_flashcards_does_not_retry_other_errors(mock_client_cls, mock_s
 
     assert mock_client.models.generate_content.call_count == 1
     mock_sleep.assert_not_called()
+
+
+@patch("backend.services.ai_service.genai.Client")
+def test_generate_flashcards_empty_response_raises_value_error(mock_client_cls):
+    mock_client_cls.return_value = _mock_client_with_response(None)
+
+    with pytest.raises(ValueError):
+        ai_service.generate_flashcards("Some notes.")
+
+
+@patch("backend.services.ai_service.time.sleep")
+@patch("backend.services.ai_service.genai.Client")
+def test_generate_flashcards_retries_on_timeout(mock_client_cls, mock_sleep):
+    good = MagicMock()
+    good.text = '[{"question": "Q", "answer": "A"}]'
+    mock_client = MagicMock()
+    mock_client.models.generate_content.side_effect = [Exception("Request timed out"), good]
+    mock_client_cls.return_value = mock_client
+
+    assert ai_service.generate_flashcards("Some notes.") == [{"question": "Q", "answer": "A"}]
+
+
+@patch("backend.services.ai_service.genai.Client")
+def test_generate_flashcards_uses_gemini_model_env_var(mock_client_cls, monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "my-test-model")
+    mock_client = _mock_client_with_response('[{"question": "Q", "answer": "A"}]')
+    mock_client_cls.return_value = mock_client
+
+    ai_service.generate_flashcards("Some notes.")
+
+    assert mock_client.models.generate_content.call_args.kwargs["model"] == "my-test-model"
+
+
+@patch("backend.services.ai_service.genai.Client")
+def test_generate_flashcards_default_model_when_env_unset(mock_client_cls, monkeypatch):
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    mock_client = _mock_client_with_response('[{"question": "Q", "answer": "A"}]')
+    mock_client_cls.return_value = mock_client
+
+    ai_service.generate_flashcards("Some notes.")
+
+    assert mock_client.models.generate_content.call_args.kwargs["model"] == ai_service._DEFAULT_MODEL
