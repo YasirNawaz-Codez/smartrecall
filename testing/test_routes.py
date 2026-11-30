@@ -137,6 +137,18 @@ def test_generate_when_ai_service_fails_shows_error(client, db_path, mock_genera
     assert _count_rows(db_path, "cards") == 0
 
 
+def test_generate_unexpected_error_shows_friendly_message(client, db_path, mock_generate):
+    mock_generate.side_effect = KeyError("surprise")
+
+    response = client.post("/generate", data={"text": "Some study notes."})
+
+    assert response.status_code == 500
+    html = response.get_data(as_text=True)
+    assert "Something unexpected went wrong" in html
+    assert '<form action="/generate" method="post">' in html
+    assert _count_rows(db_path, "decks") == 0
+
+
 def _make_deck_with_cards(client, mock_generate, cards):
     mock_generate.return_value = cards
     client.post("/generate", data={"text": "Some study notes for a deck."})
