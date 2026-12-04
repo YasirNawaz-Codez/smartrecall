@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz: {{ deck.name }} - SmartRecall{% endblock %}
+
+{% block content %}
+  <style>
+    .quiz-q { margin-bottom: 16px; }
+    .quiz-q label.choice { display: block; font-weight: 500; margin: 6px 0; cursor: pointer; }
+    .quiz-q input[type="text"] { width: 100%; padding: 10px 12px; font: inherit;
+      border: 1px solid var(--border); border-radius: 10px; }
+    .quiz-result.is-right { border-left: 6px solid #2e9e5b; }
+    .quiz-result.is-wrong { border-left: 6px solid #d64545; }
+    .quiz-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  </style>
+
+  <section class="page-head">
+    <h1>Quiz: {{ deck.name }}</h1>
+    {% if results %}
+      <p class="count">{{ results.total }} question{% if results.total != 1 %}s{% endif %}</p>
+    {% elif questions %}
+      <p class="count">{{ questions|length }} question{% if questions|length != 1 %}s{% endif %}. Answer them all, then submit.</p>
+    {% endif %}
+  </section>
+
+  {% if error %}
+    <div class="alert alert-error" role="alert"><strong>Something went wrong:</strong> {{ error }}</div>
+  {% endif %}
+
+  {% if results %}
+    <div class="done">
+      <h2>You scored {{ results.correct }} / {{ results.total }} ({{ results.percent }}%)</h2>
+    </div>
+    {% for r in results.results %}
+      <article class="card quiz-result {{ 'is-right' if r.correct else 'is-wrong' }}">
+        <p class="question">{{ loop.index }}. {{ r.card.question }}</p>
+        <p class="answer">Your answer: {{ r.user_answer if r.user_answer else '(no answer)' }} &mdash; {{ 'Correct' if r.correct else 'Incorrect' }}</p>
+        {% if not r.correct %}<p class="answer">Correct answer: {{ r.card.answer }}</p>{% endif %}
+      </article>
+    {% endfor %}
+    <div class="quiz-actions">
+      <a class="btn btn-primary" href="/deck/{{ deck.id }}/quiz">Try again</a>
+      <a class="btn btn-secondary" href="/deck/{{ deck.id }}">Back to deck</a>
+    </div>
+
+  {% elif questions %}
+    <form method="post" action="/deck/{{ deck.id }}/quiz">
+      {% for q in questions %}
+        <div class="card quiz-q">
+          <p class="question">{{ loop.index }}. {{ q.question }}</p>
+          {% if q.question_type == "multiple_choice" %}
+            {% for option in q.options %}
+              <label class="choice"><input type="radio" name="q_{{ q.id }}" value="{{ option }}"> {{ option }}</label>
+            {% endfor %}
+          {% elif q.question_type == "true_false" %}
+            <label class="choice"><input type="radio" name="q_{{ q.id }}" value="True"> True</label>
+            <label class="choice"><input type="radio" name="q_{{ q.id }}" value="False"> False</label>
+          {% else %}
+            <input type="text" name="q_{{ q.id }}" autocomplete="off" aria-label="Your answer">
+          {% endif %}
+        </div>
+      {% endfor %}
+      <div class="quiz-actions">
+        <button type="submit" class="btn btn-primary">Submit answers</button>
+        <a class="btn btn-secondary" href="/deck/{{ deck.id }}">Back to deck</a>
+      </div>
+    </form>
+
+  {% elif not error %}
+    <p class="alert alert-warn">This deck has no quiz questions. On the home page, choose
+      "Quiz questions" before clicking Generate.</p>
+    <a class="back-link" href="/deck/{{ deck.id }}">&larr; Back to deck</a>
+  {% else %}
+    <a class="back-link" href="/deck/{{ deck.id }}">&larr; Back to deck</a>
+  {% endif %}
+{% endblock %}

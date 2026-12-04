@@ -64,8 +64,10 @@ def create_app() -> Flask:
 
     init_db()
 
+    from backend.routes.decks import decks_bp
     from backend.routes.flashcards import flashcards_bp
     app.register_blueprint(flashcards_bp)
+    app.register_blueprint(decks_bp)
 
     return app
 

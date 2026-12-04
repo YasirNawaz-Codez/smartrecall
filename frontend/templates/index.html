@@ -15,10 +15,17 @@
   <form action="/generate" method="post">
     <label for="text">Your notes</label>
     <textarea id="text" name="text" maxlength="10000" required placeholder="Paste a textbook excerpt, lecture notes, anything you want to study..."></textarea>
+    <label for="mode">What should we make?</label>
+    <select id="mode" name="mode" style="width:100%;padding:10px 12px;margin-bottom:14px;font:inherit;border:1px solid var(--border);border-radius:10px;background:#fff">
+      <option value="flashcards" selected>Flashcards</option>
+      <option value="quiz">Quiz questions (multiple choice, true/false, fill in the blank)</option>
+    </select>
     <div class="form-row">
       <span class="hint" id="char-count" aria-live="polite">0 / 10000</span>
       <button type="submit" class="btn btn-primary" id="generate-btn">Generate</button>
     </div>
   </form>
   </div>
+
+  {% include "_deck_list.html" %}
 {% endblock %}
