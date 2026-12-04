@@ -73,3 +73,27 @@ def get_deck(deck_id: int) -> Optional[dict]:
         conn.close()
 
     return dict(row) if row is not None else None
+
+
+def list_decks() -> list[dict]:
+    """Return every deck, newest first, with its number of cards.
+
+    Each dict has: id, name, created_at, card_count. Returns an empty list
+    if there are no decks.
+
+    Raises:
+        RuntimeError: If the database operation fails.
+    """
+    conn = _get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT d.id, d.name, d.created_at, COUNT(c.id) AS card_count "
+            "FROM decks d LEFT JOIN cards c ON c.deck_id = d.id "
+            "GROUP BY d.id ORDER BY d.id DESC"
+        ).fetchall()
+    except sqlite3.Error as exc:
+        raise RuntimeError(f"Failed to list decks: {exc}") from exc
+    finally:
+        conn.close()
+
+    return [dict(row) for row in rows]
