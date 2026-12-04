@@ -15,22 +15,33 @@ flashcards_bp = Blueprint("flashcards", __name__)
 
 @flashcards_bp.route("/", methods=["GET"])
 def index():
-    """Render the paste-text form (Moustapha's index.html)."""
-    return render_template("index.html")
+    """Render the paste-text form, with the list of saved decks below it."""
+    try:
+        decks = deck_model.list_decks()
+    except RuntimeError:
+        logger.exception("Could not list saved decks")
+        decks = []
+    return render_template("index.html", decks=decks)
 
 
 @flashcards_bp.route("/generate", methods=["POST"])
 def generate():
-    """Read pasted text, generate flashcards, save them, show the deck.
+    """Read pasted text, generate flashcards (or a quiz), save them, show the deck.
 
-    On any error (bad input, Gemini failure, or database failure), the
+    The form field "mode" is "flashcards" (the default) or "quiz". On any error (bad input, Gemini failure, or database failure), the
     user is sent back to the form with an error message instead of a
     stack trace.
     """
     text = request.form.get("text", "")
+    mode = request.form.get("mode", "flashcards")
 
     try:
-        cards_data = ai_service.generate_flashcards(text)
+        if mode == "quiz":
+            cards_data = ai_service.generate_quiz(text)
+        elif mode == "flashcards":
+            cards_data = ai_service.generate_flashcards(text)
+        else:
+            raise ValueError(f"Unknown mode: {mode!r}.")
         deck_id = deck_model.create_deck(_make_deck_name(text))
         card_model.save_cards(deck_id, cards_data)
         deck = deck_model.get_deck(deck_id)
@@ -44,7 +55,9 @@ def generate():
             error="Something unexpected went wrong. Please try again.",
         ), 500
 
-    return render_template("deck.html", deck=deck, cards=cards)
+    return render_template(
+        "deck.html", deck=deck, cards=cards, quiz_count=_count_quiz_cards(cards)
+    )
 
 
 @flashcards_bp.route("/deck/<int:deck_id>", methods=["GET"])
@@ -53,7 +66,10 @@ def view_deck(deck_id: int):
     deck = deck_model.get_deck(deck_id)
     if deck is None:
         abort(404)
-    return render_template("deck.html", deck=deck, cards=card_model.get_cards(deck_id))
+    cards = card_model.get_cards(deck_id)
+    return render_template(
+        "deck.html", deck=deck, cards=cards, quiz_count=_count_quiz_cards(cards)
+    )
 
 
 @flashcards_bp.route("/deck/<int:deck_id>/study", methods=["GET"])
@@ -63,6 +79,11 @@ def study_flip(deck_id: int):
     if deck is None:
         abort(404)
     return render_template("study_flip.html", deck=deck, cards=card_model.get_cards(deck_id))
+
+
+def _count_quiz_cards(cards: list[dict]) -> int:
+    """How many of the cards are quiz questions (not plain flashcards)."""
+    return sum(1 for card in cards if card["question_type"] != "flashcard")
 
 
 def _make_deck_name(text: str) -> str:

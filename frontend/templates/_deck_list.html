@@ -1,0 +1,19 @@
+{% if decks %}
+<style>
+  .deck-library { margin-top: 24px; }
+  .deck-link { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    text-decoration: none; color: inherit; margin-bottom: 10px; }
+  .deck-link:hover { border-color: var(--primary); }
+  .deck-link .question { margin: 0; }
+  .deck-link .count { margin: 0; white-space: nowrap; }
+</style>
+<section class="deck-library" aria-label="Saved decks">
+  <h2>Your decks</h2>
+  {% for d in decks %}
+    <a class="card deck-link" href="/deck/{{ d.id }}">
+      <span class="question">{{ d.name }}</span>
+      <span class="count">{{ d.card_count }} card{% if d.card_count != 1 %}s{% endif %}</span>
+    </a>
+  {% endfor %}
+</section>
+{% endif %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Short answers: {{ deck.name }} - SmartRecall{% endblock %}
+
+{% block content %}
+  <style>
+    .sa-card textarea { width: 100%; min-height: 80px; margin-bottom: 10px; }
+    .sa-result { margin: 10px 0 0; font-weight: 600; }
+    .sa-result.is-right { color: #2e7d4f; }
+    .sa-result.is-wrong { color: #b3392f; }
+    .sa-reference { color: var(--muted); font-weight: 400; margin: 4px 0 0; }
+  </style>
+
+  <section class="page-head">
+    <h1>Short answers: {{ deck.name }}</h1>
+    <p class="count">Type your own answer. Gemini checks it against the reference answer.</p>
+  </section>
+
+  {% for card in cards %}
+    <article class="card sa-card" data-card-id="{{ card.id }}">
+      <p class="question">{{ loop.index }}. {{ card.question }}</p>
+      <textarea maxlength="1000" placeholder="Your answer" aria-label="Your answer"></textarea>
+      <button type="button" class="btn btn-primary sa-check">Check answer</button>
+      <p class="sa-result" role="status" aria-live="polite"></p>
+      <p class="sa-reference"></p>
+    </article>
+  {% else %}
+    <p class="alert alert-warn">This deck has no questions yet.</p>
+  {% endfor %}
+
+  <p><a class="back-link" href="/deck/{{ deck.id }}">&larr; Back to deck</a></p>
+
+  <script>
+    (function () {
+      var url = "/deck/{{ deck.id }}/grade";
+      document.querySelectorAll(".sa-card").forEach(function (card) {
+        var button = card.querySelector(".sa-check");
+        var box = card.querySelector("textarea");
+        var result = card.querySelector(".sa-result");
+        var reference = card.querySelector(".sa-reference");
+
+        function show(text, kind) {
+          result.textContent = text;
+          result.className = "sa-result" + (kind ? " " + kind : "");
+        }
+
+        button.addEventListener("click", function () {
+          if (!box.value.trim()) { show("Type an answer first.", "is-wrong"); return; }
+          button.disabled = true;
+          show("Checking...", "");
+          reference.textContent = "";
+          fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ card_id: parseInt(card.dataset.cardId, 10), answer: box.value })
+          })
+            .then(function (response) {
+              return response.json().then(function (data) { return { ok: response.ok, data: data }; });
+            })
+            .then(function (r) {
+              if (!r.ok) { show(r.data.error || "Could not check that answer.", "is-wrong"); return; }
+              show((r.data.correct ? "Correct. " : "Not quite. ") + r.data.feedback,
+                   r.data.correct ? "is-right" : "is-wrong");
+              reference.textContent = "Reference answer: " + r.data.reference_answer;
+            })
+            .catch(function () { show("Network problem. Please try again.", "is-wrong"); })
+            .then(function () { button.disabled = false; });
+        });
+      });
+    })();
+  </script>
+{% endblock %}
