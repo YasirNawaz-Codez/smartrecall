@@ -5,7 +5,7 @@
 {% block content %}
   <section class="page-head">
     <h1>{{ deck.name }}</h1>
-    <p class="count">Flip mode</p>
+    <p class="count">Flip mode{% if cards %} &middot; {{ due_count }} of {{ cards|length }} card{% if cards|length != 1 %}s{% endif %} due today{% endif %}</p>
   </section>
 
   {% if cards %}
@@ -15,7 +15,7 @@
 
       <div class="flip-stage">
         {% for card in cards %}
-          <div class="flip-card{% if not loop.first %} is-hidden{% endif %}" data-index="{{ loop.index0 }}"
+          <div class="flip-card{% if not loop.first %} is-hidden{% endif %}" data-index="{{ loop.index0 }}" data-card-id="{{ card.id }}"
                role="button" tabindex="0" aria-label="Flashcard {{ loop.index }}. Press to flip.">
             <div class="flip-inner">
               <div class="flip-face flip-front">
@@ -36,6 +36,16 @@
       </div>
 
       <p class="hint center">Click the card or press Space to flip. Use the arrow keys to move.</p>
+
+      <div class="rating is-hidden" id="rating">
+        <p class="hint center">How well did you remember it? Your answer decides when this card comes back.</p>
+        <div class="controls">
+          <button type="button" class="btn btn-secondary" data-rating="hard">Hard (tomorrow)</button>
+          <button type="button" class="btn btn-secondary" data-rating="medium">Medium (2 days)</button>
+          <button type="button" class="btn btn-secondary" data-rating="easy">Easy (4 days)</button>
+        </div>
+        <p class="alert alert-error is-hidden" id="rating-error" role="alert"></p>
+      </div>
 
       <div class="controls">
         <button type="button" class="btn btn-secondary" id="prev-btn" disabled>&larr; Previous</button>
