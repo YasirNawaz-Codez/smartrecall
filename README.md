@@ -32,13 +32,13 @@ Status of each feature. "Backend" means the code and tests exist but no page or 
 | Quiz generation: multiple choice, true/false, fill-in-the-blank (choose "Quiz questions" on the home page) | Done, in the app | `services/ai_service.py` (`generate_quiz`), `routes/flashcards.py` |
 | Quiz mode with scoring and review (`/deck/<id>/quiz`), answers saved to the study log | Done, in the app | `services/quiz_service.py`, `routes/decks.py`, `templates/study_quiz.html` |
 | AI-graded short answers (`/deck/<id>/short-answer`, Gemini checks the typed answer) | Done, in the app | `ai_service.grade_short_answer`, `quiz_service.grade_card_answer`, `templates/short_answer.html` |
-| Spaced repetition scheduling (easy, medium, hard) | Backend | `services/spaced_repetition.py` |
-| Study log for the progress dashboard | Backend | `models/study_log.py` |
-| Deck CSV export and import | Backend | `services/csv_service.py` |
+| Spaced repetition: rate each card Easy, Medium or Hard in flip mode; due cards come first | Done, in the app | `services/spaced_repetition.py`, `routes/study.py`, `templates/study_flip.html` |
+| Progress dashboard (`/dashboard`): cards studied, quiz accuracy, daily streak | Done, in the app | `services/progress_service.py`, `models/study_log.py`, `routes/dashboard.py`, `templates/dashboard.html` |
+| Deck CSV export (button on the deck page) and import (form on the home page) | Done, in the app | `services/csv_service.py`, `routes/transfer.py` |
 | Question types in the data model (flashcard, multiple choice, true/false, fill-in-the-blank) | Backend | `models/card.py` |
 | Docker image, CI pipeline, deployment | Done | `Dockerfile`, `.github/workflows/ci.yml` |
 
-**Not wired yet:** the progress dashboard page, the easy/medium/hard rating buttons that drive spaced repetition, and the CSV export/import buttons (their backend code is done and tested). These were in the original proposal and are listed in [docs/Remaining_Feature_Documentation.docx](docs/Remaining_Feature_Documentation.docx).
+Every feature in the original proposal is now wired into the app. The dashboard, rating buttons and CSV controls use simple working templates that can be restyled without changing any Python.
 
 ## Tech Stack
 

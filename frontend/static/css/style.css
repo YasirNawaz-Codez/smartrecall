@@ -197,3 +197,13 @@ textarea:focus { outline: 3px solid var(--primary-soft); border-color: var(--pri
   .flip-inner, .progress-bar { transition: none; }
   .logo-inner { animation: none; }
 }
+
+/* --- Dashboard, rating and CSV import (temporary, safe to restyle) --- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat { text-align: center; margin-bottom: 0; }
+.stat-value { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 0; }
+.stat-label { color: var(--muted); margin: 4px 0 0; }
+.rating { margin-top: 18px; }
+.import-form { margin-top: 24px; }
+.import-form input[type="text"], .import-form input[type="file"] { width: 100%; margin-bottom: 12px; }
+.deck-actions { display: flex; flex-wrap: wrap; gap: 8px; }

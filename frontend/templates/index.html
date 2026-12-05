@@ -28,4 +28,16 @@
   </div>
 
   {% include "_deck_list.html" %}
+
+  <section class="panel import-form" aria-label="Import a deck">
+    <h2>Import a deck from CSV</h2>
+    <p class="hint">Upload a CSV with question and answer columns. A deck you exported from SmartRecall imports back as it was.</p>
+    <form action="/decks/import" method="post" enctype="multipart/form-data">
+      <label for="deck-name">Deck name (optional)</label>
+      <input type="text" id="deck-name" name="name" maxlength="100">
+      <label for="deck-file">CSV file</label>
+      <input type="file" id="deck-file" name="file" accept=".csv,text/csv" required>
+      <button type="submit" class="btn btn-primary">Import</button>
+    </form>
+  </section>
 {% endblock %}

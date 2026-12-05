@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{# Temporary working dashboard. It only uses the `stats` dict from
+   routes/dashboard.py, so it can be restyled freely without touching Python:
+     stats.cards_studied   distinct cards studied or quizzed
+     stats.reviews         spaced-repetition ratings given
+     stats.quiz_answered   quiz questions answered
+     stats.quiz_correct    quiz questions answered correctly
+     stats.quiz_accuracy   percent correct (e.g. 87.5), or none before any quiz
+     stats.streak_days     current daily study streak
+   `error` is set (and stats is none) if the database could not be read. #}
+
+{% block title %}Progress - SmartRecall{% endblock %}
+
+{% block content %}
+  <section class="page-head">
+    <h1>Your progress</h1>
+  </section>
+
+  {% if error %}
+    <div class="alert alert-error" role="alert"><strong>Something went wrong:</strong> {{ error }}</div>
+  {% else %}
+    <section class="stat-grid" aria-label="Study statistics">
+      <article class="card stat">
+        <p class="stat-value" id="stat-cards">{{ stats.cards_studied }}</p>
+        <p class="stat-label">Cards studied</p>
+      </article>
+      <article class="card stat">
+        <p class="stat-value" id="stat-accuracy">{% if stats.quiz_accuracy is none %}&ndash;{% else %}{{ stats.quiz_accuracy }}%{% endif %}</p>
+        <p class="stat-label">Quiz accuracy</p>
+      </article>
+      <article class="card stat">
+        <p class="stat-value" id="stat-streak">{{ stats.streak_days }}</p>
+        <p class="stat-label">Day streak</p>
+      </article>
+    </section>
+
+    <p class="hint">
+      {{ stats.reviews }} card review{% if stats.reviews != 1 %}s{% endif %} rated &middot;
+      {{ stats.quiz_correct }} of {{ stats.quiz_answered }} quiz answer{% if stats.quiz_answered != 1 %}s{% endif %} correct.
+      {% if stats.quiz_accuracy is none %}Take a quiz to see your accuracy.{% endif %}
+      {% if stats.streak_days == 0 %}Study a deck today to start a streak.{% endif %}
+    </p>
+  {% endif %}
+
+  <p><a class="back-link" href="/">&larr; Back to home</a></p>
+{% endblock %}

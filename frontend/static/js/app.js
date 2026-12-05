@@ -42,8 +42,10 @@ function initFlipStudy() {
   var progressBar = document.getElementById("progress-bar");
   var progressText = document.getElementById("progress-text");
   var done = document.getElementById("done");
-  var controls = study.querySelector(".controls");
+  var controls = prevBtn.parentNode;  // the Previous / Show answer / Next row
   var hint = study.querySelector(".hint");
+  var rating = document.getElementById("rating");
+  var ratingError = document.getElementById("rating-error");
 
   function isFlipped() {
     return cards[current].classList.contains("is-flipped");
@@ -59,12 +61,43 @@ function initFlipStudy() {
     prevBtn.disabled = current === 0;
     nextBtn.textContent = current === total - 1 ? "Finish" : "Next →";
     flipBtn.textContent = "Show answer";
+    updateRating();
+  }
+
+  // The Easy / Medium / Hard buttons appear once the answer is showing.
+  function updateRating() {
+    if (!rating) return;
+    rating.classList.toggle("is-hidden", !isFlipped());
+    ratingError.classList.add("is-hidden");
+  }
+
+  // Save the rating (spaced repetition), then move on to the next card.
+  function rate(level) {
+    var buttons = rating.querySelectorAll("[data-rating]");
+    buttons.forEach(function (b) { b.disabled = true; });
+    fetch("/card/" + cards[current].dataset.cardId + "/rate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rating: level })
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok) throw new Error(data.error || "Could not save your rating.");
+        });
+      })
+      .then(function () { next(); })
+      .catch(function (err) {
+        ratingError.textContent = err.message;
+        ratingError.classList.remove("is-hidden");
+      })
+      .then(function () { buttons.forEach(function (b) { b.disabled = false; }); });
   }
 
   function flip() {
     var card = cards[current];
     card.classList.toggle("is-flipped");
     flipBtn.textContent = isFlipped() ? "Show question" : "Show answer";
+    updateRating();
   }
 
   function next() {
@@ -86,6 +119,7 @@ function initFlipStudy() {
   function showDone(isDone) {
     done.classList.toggle("is-hidden", !isDone);
     controls.classList.toggle("is-hidden", isDone);
+    if (rating && isDone) rating.classList.add("is-hidden");
     if (hint) hint.classList.toggle("is-hidden", isDone);
     cards.forEach(function (card) { card.parentNode.classList.toggle("is-hidden", isDone); });
   }
@@ -101,6 +135,11 @@ function initFlipStudy() {
   nextBtn.addEventListener("click", next);
   prevBtn.addEventListener("click", prev);
   restartBtn.addEventListener("click", restart);
+  if (rating) {
+    rating.querySelectorAll("[data-rating]").forEach(function (button) {
+      button.addEventListener("click", function () { rate(button.dataset.rating); });
+    });
+  }
 
   // After a mouse click, release focus from the button so Space flips the
   // card instead of pressing the button again. Keyboard use is unaffected.

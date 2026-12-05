@@ -7,11 +7,12 @@
     <h1>{{ deck.name }}</h1>
     <p class="count">{{ cards|length }} card{% if cards|length != 1 %}s{% endif %}</p>
     {% if cards %}
-      <a class="btn btn-primary" href="/deck/{{ deck.id }}/study">Study this deck</a>
+      <a class="btn btn-secondary" href="/deck/{{ deck.id }}/study">Study this deck</a>
       {% if quiz_count %}
         <a class="btn btn-secondary" href="/deck/{{ deck.id }}/quiz">Take the quiz ({{ quiz_count }})</a>
       {% endif %}
       <a class="btn btn-secondary" href="/deck/{{ deck.id }}/short-answer">Short-answer practice</a>
+      <a class="btn btn-secondary" href="/deck/{{ deck.id }}/export">Export CSV</a>
     {% endif %}
   </section>
 
